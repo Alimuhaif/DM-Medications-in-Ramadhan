@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>أدوية السكري في رمضان</title>
+  <style>
+    :root{--bg:#0b1220;--muted:#9fb0d0;--text:#e8f0ff;--border:rgba(255,255,255,.10);--accent:#7dd3fc;--danger:#fb7185;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;background: radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.18), transparent 60%),radial-gradient(900px 500px at 90% 0%, rgba(56,189,248,.14), transparent 55%),var(--bg);color:var(--text);line-height:1.45;}
+    .wrap{max-width:1050px;margin:0 auto;padding:28px 18px 52px}
+    header{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+    h1{font-size:20px;margin:0;font-weight:850}
+    .sub{color:var(--muted);font-size:13px;margin:6px 0 0}
+    .grid{display:grid;grid-template-columns: 1.05fr .95fr; gap:14px}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+    .card{background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow: 0 10px 30px rgba(0,0,0,.25);backdrop-filter: blur(6px);}
+    .controls{display:grid;grid-template-columns:1fr; gap:10px}
+    label{font-size:12px;color:var(--muted)}
+    input, select, textarea, button{width:100%;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.18);color:var(--text);padding:11px 12px;outline:none}
+    input::placeholder{color:rgba(159,176,208,.65)}
+    textarea{min-height:210px;font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;font-size:12px}
+    button{cursor:pointer;background: rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.35);transition: transform .05s ease, background .15s ease;font-weight:800}
+    button:hover{background: rgba(125,211,252,.18)}
+    button:active{transform: translateY(1px)}
+    .row{display:flex; gap:10px; align-items:center}
+    .row > *{flex:1}
+    .pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:7px 10px;background: rgba(0,0,0,.10);margin-top:10px}
+    .pill b{color:var(--text)}
+    .detail h2{margin:0 0 10px;font-size:18px; direction:ltr; text-align:right}
+    .kv{display:grid;grid-template-columns: 170px 1fr; gap:10px; padding:10px 0; border-top:1px solid var(--border)}
+    .kv:first-of-type{border-top:0}
+    .k{color:var(--muted);font-size:12px}
+    .v{font-size:13px;white-space:pre-wrap}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .error{color:var(--danger);font-size:12px;margin-top:8px;white-space:pre-wrap}
+    .footer{margin-top:14px;color:var(--muted);font-size:12px}
+    .rightTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .badge{font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:rgba(0,0,0,.10);color:var(--muted)}
+    .ltr{direction:ltr; unicode-bidi:embed}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>أدوية السكري في رمضان</h1>
+        <div class="sub">اختر الدواء وسيظهر: <b>عدد المرات</b> و <b>توصيات خلال رمضان</b>. لا يوجد إرسال ولا حفظ للردود.</div>
+      </div>
+      <div class="rightTop">
+        <div class="badge" id="countBadge">0 دواء</div>
+        <div class="badge">Antihyperglycemic فقط</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="controls">
+          <div>
+            <label for="search">بحث</label>
+            <input id="search" type="text" placeholder="اكتب للبحث… مثال: insulin أو metformin" autocomplete="off" />
+          </div>
+
+          <div>
+            <label for="medSelect">اختر الدواء</label>
+            <select id="medSelect"></select>
+            <div class="pill"><span class="muted">تعديل الأسماء:</span> تقدر تغيّر <b>name</b> للعربي لاحقًا داخل JSON ثم تضغط <b>تحديث القائمة</b>.</div>
+          </div>
+
+          <div class="row">
+            <button id="copyLinkBtn" title="ينسخ رابط يحتوي اسم الدواء المختار (اختياري)">نسخ الرابط مع الدواء</button>
+            <button id="clearBtn" title="مسح الاختيار">مسح</button>
+          </div>
+
+          <div>
+            <label for="jsonArea">قائمة الأدوية (JSON) — قابلة للتعديل</label>
+            <textarea id="jsonArea" spellcheck="false"></textarea>
+            <button id="loadBtn" style="margin-top:10px;">تحديث القائمة</button>
+            <div class="error" id="jsonError" style="display:none;"></div>
+          </div>
+
+          <div class="footer">
+            ملاحظة: تعديلات جرعات الإنسولين تعتمد على الحالة السريرية والقراءات.
+          </div>
+        </div>
+      </section>
+
+      <section class="card detail" id="detailCard">
+        <div class="muted small">اختر دواء لعرض التفاصيل.</div>
+      </section>
+    </div>
+    <div style="margin-top:18px; text-align:center; color:var(--muted); font-size:12px;">
+      Prepared by Dr. Ali Al Muhaif
+    </div>
+
+  </div>
+
+<script>
+const DEFAULT_MEDS = [
+  {
+    "name": "Metformin (IR)",
+    "frequency_ar": "OD / BID / TID (حسب الجرعة الموصوفة)",
+    "ramadan_ar": "OD: تبقى الجرعة اليومية كما هي — يُؤخذ بعد الإفطار.\nBID: تبقى الجرعة اليومية كما هي — يُؤخذ بعد الإفطار وبعد السحور.\nTID: تبقى الجرعة اليومية كما هي — جرعة الصباح بعد السحور، وتُجمع جرعتا الظهر+المساء مع الإفطار."
+  },
+  {
+    "name": "Metformin (MR)",
+    "frequency_ar": "MR (عادةً OD)",
+    "ramadan_ar": "تبقى الجرعة اليومية كما هي — يُؤخذ بعد الإفطار."
+  },
+  {
+    "name": "Acarbose",
+    "frequency_ar": "حسب الوجبات/حسب الوصفة",
+    "ramadan_ar": "لا توجد تعديلات على الجرعة (No dose modifications)."
+  },
+  {
+    "name": "Pioglitazone / Rosiglitazone",
+    "frequency_ar": "حسب الوصفة",
+    "ramadan_ar": "لا توجد تعديلات على الجرعة. يمكن أخذ الجرعة مع الإفطار أو السحور."
+  },
+  {
+    "name": "Repaglinide",
+    "frequency_ar": "TID تُخفض إلى BID خلال رمضان",
+    "ramadan_ar": "خفض جرعة ثلاث مرات يوميًا (TID) إلى مرتين يوميًا (BID)."
+  },
+  {
+    "name": "Exenatide / Liraglutide",
+    "frequency_ar": "حسب المستحضر/الخطة العلاجية",
+    "ramadan_ar": "جرعة المداومة: لا يحتاج تعديل جرعة."
+  },
+  {
+    "name": "Sitagliptin / Vildagliptin / Saxagliptin",
+    "frequency_ar": "حسب المستحضر (OD أو BID)",
+    "ramadan_ar": "لا يحتاج تعديل جرعة."
+  },
+  {
+    "name": "Sulfonyl Ureas (Glibenclamide*, Gliclazide, Glimepiride)",
+    "frequency_ar": "OD أو BID",
+    "ramadan_ar": "ملاحظة: يُفضّل تجنّب Glibenclamide.\nOD: التحويل إلى SU أحدث (Gliclazide/Glimepiride) إن أمكن، وتُؤخذ الجرعة عند الإفطار. قد تُخفض الجرعة عند وجود ضبط سكري جيد.\nBID: التحويل إلى SU أحدث إن أمكن. تُؤخذ بعد الإفطار وبعد السحور؛ جرعة الإفطار تبقى كما هي، وقد تُخفض جرعة السحور عند وجود ضبط سكري جيد."
+  },
+  {
+    "name": "Dapagliflozin / Canagliflozin",
+    "frequency_ar": "OD",
+    "ramadan_ar": "تُؤخذ مع الإفطار. لا تعديل جرعة. المحافظة على الترطيب. تُتجنب لدى كبار السن مع قصور كلوي أو ميل لهبوط الضغط أو من يستخدمون المدرات."
+  },
+  {
+    "name": "Basal insulin (NPH / Detemir / Glargine)",
+    "frequency_ar": "OD أو BID",
+    "ramadan_ar": "OD: تُؤخذ عند الإفطار مع خفض الجرعة 15–30%.\nBID: تؤخذ جرعة الصباح المعتادة عند الإفطار؛ وتُخفض جرعة المساء 50% وتُؤخذ عند السحور."
+  },
+  {
+    "name": "Prandial/bolus insulin (rapid- or short-acting)",
+    "frequency_ar": "مع الوجبات",
+    "ramadan_ar": "تُؤخذ الجرعة المعتادة عند الإفطار. تُحذف جرعة وقت الغداء. تُخفض جرعة السحور 25–50%."
+  },
+  {
+    "name": "Premixed insulin",
+    "frequency_ar": "OD أو BID أو TID",
+    "ramadan_ar": "OD: تؤخذ الجرعة المعتادة عند الإفطار.\nBID: تؤخذ جرعة الصباح المعتادة عند الإفطار، وتُخفض جرعة المساء 25–50% وتُؤخذ عند السحور.\nTID: تُحذف جرعة بعد الظهر، وتُعدّل جرعتا الإفطار والسحور."
+  }
+];
+
+let meds = [];
+const elSearch = document.getElementById('search');
+const elSelect = document.getElementById('medSelect');
+const elJson = document.getElementById('jsonArea');
+const elError = document.getElementById('jsonError');
+const elDetail = document.getElementById('detailCard');
+const elCount = document.getElementById('countBadge');
+
+function normalize(s){ return (s||"").toString().trim(); }
+function sortByName(a,b){ return normalize(a.name).toLowerCase().localeCompare(normalize(b.name).toLowerCase()); }
+function escapeHtml(str){ return str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;'); }
+
+function renderSelect(filtered){
+  elSelect.innerHTML = "";
+  const opt0 = document.createElement('option');
+  opt0.value = "";
+  opt0.textContent = "— اختر دواء —";
+  elSelect.appendChild(opt0);
+  filtered.forEach((m)=>{
+    const opt = document.createElement('option');
+    opt.value = m._id;
+    opt.textContent = m.name;
+    opt.className = "ltr";
+    elSelect.appendChild(opt);
+  });
+}
+
+function renderDetail(m){
+  if(!m){ elDetail.innerHTML = '<div class="muted small">اختر دواء لعرض التفاصيل.</div>'; return; }
+  const fields = [
+    ["عدد المرات", m.frequency_ar],
+    ["توصيات خلال رمضان", m.ramadan_ar]
+  ];
+  let html = '<h2 class="ltr">' + escapeHtml(m.name) + '</h2>';
+  fields.forEach(([k,v])=>{
+    if(v === undefined || v === null || String(v).trim()==="") return;
+    html += '<div class="kv"><div class="k">'+escapeHtml(k)+'</div><div class="v">'+escapeHtml(String(v))+'</div></div>';
+  });
+  elDetail.innerHTML = html;
+}
+
+function applySearch(){
+  const q = normalize(elSearch.value).toLowerCase();
+  const filtered = meds.filter(m => normalize(m.name).toLowerCase().includes(q));
+  renderSelect(filtered);
+  elCount.textContent = filtered.length + " دواء";
+  const currentId = elSelect.dataset.currentId || "";
+  if(currentId && filtered.some(m => m._id === currentId)){ elSelect.value = currentId; }
+  else { elSelect.value = ""; elSelect.dataset.currentId=""; renderDetail(null); }
+}
+
+function loadFromJson(jsonText){
+  let arr;
+  try { arr = JSON.parse(jsonText); }
+  catch(e) { throw new Error("JSON غير صحيح. استخدم علامات اقتباس مزدوجة \" \".\n\n" + e.message); }
+  if(!Array.isArray(arr)) throw new Error("JSON لازم يكون مصفوفة (Array) من كائنات.");
+  return arr.filter(x => x && typeof x==="object").map((x,i)=>{
+    const name = normalize(x.name);
+    if(!name) return null;
+    return {
+      _id: name.toLowerCase().replace(/\s+/g,'-') + "-" + i,
+      name,
+      frequency_ar: x.frequency_ar || "",
+      ramadan_ar: x.ramadan_ar || ""
+    };
+  }).filter(Boolean).sort(sortByName);
+}
+
+function setError(msg){ if(!msg){ elError.style.display="none"; elError.textContent=""; return; } elError.style.display="block"; elError.textContent=msg; }
+
+function init(){
+  const saved = localStorage.getItem("antihyperglycemic_ramadan_json");
+  const initialJson = saved || JSON.stringify(DEFAULT_MEDS, null, 2);
+  elJson.value = initialJson;
+  try { meds = loadFromJson(initialJson); setError(""); }
+  catch(e) { meds = loadFromJson(JSON.stringify(DEFAULT_MEDS, null, 2)); setError(String(e.message||e)); }
+
+  const params = new URLSearchParams(window.location.search);
+  const medParam = (params.get("med") || "").toLowerCase();
+
+  applySearch();
+  if(medParam){
+    const found = meds.find(m => m.name.toLowerCase() === medParam) || meds.find(m => m.name.toLowerCase().includes(medParam));
+    if(found){ elSelect.value = found._id; elSelect.dataset.currentId = found._id; renderDetail(found); }
+  }
+  elCount.textContent = meds.length + " دواء";
+}
+
+elSearch.addEventListener('input', applySearch);
+
+elSelect.addEventListener('change', ()=>{
+  const id = elSelect.value;
+  elSelect.dataset.currentId = id;
+  const m = meds.find(x => x._id === id);
+  renderDetail(m || null);
+});
+
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  try {
+    meds = loadFromJson(elJson.value);
+    localStorage.setItem("antihyperglycemic_ramadan_json", elJson.value);
+    setError("");
+    elSearch.value="";
+    applySearch();
+    elCount.textContent = meds.length + " دواء";
+  } catch(e){ setError(String(e.message||e)); }
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{ elSelect.value=""; elSelect.dataset.currentId=""; renderDetail(null); });
+
+document.getElementById('copyLinkBtn').addEventListener('click', async ()=>{
+  const id = elSelect.value;
+  const m = meds.find(x => x._id === id);
+  const url = new URL(window.location.href);
+  if(m) url.searchParams.set("med", m.name);
+  else url.searchParams.delete("med");
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    const btn = document.getElementById('copyLinkBtn');
+    const old = btn.textContent;
+    btn.textContent = "تم النسخ!";
+    setTimeout(()=>btn.textContent=old, 900);
+  } catch(e) {
+    alert("تعذر النسخ تلقائيًا. هذا هو الرابط:\n\n" + url.toString());
+  }
+});
+
+init();
+</script>
+</body>
+</html>
